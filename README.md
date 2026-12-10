@@ -110,11 +110,11 @@ open the notebooks from Drive in order. The first cell of each unzips and instal
 
 | Notebook | Owner | Produces |
 |---|---|---|
-| [01_rainfall](notebooks/01_rainfall.ipynb) | Majdal | season rainfall, drought years, rainfall figure |
+| [01_rainfall](notebooks/01_rainfall.ipynb) | Baraa | season rainfall, drought years, rainfall figure |
 | [02_sites_and_labels](notebooks/02_sites_and_labels.ipynb) | Amjad, everyone labels | candidate sites, labeling sheets, label checks, agreement |
 | [03_features_and_water](notebooks/03_features_and_water.ipynb) | Bayan | health check, water-source groups, training table |
-| [04_eda](notebooks/04_eda.ipynb) | Majdal | EDA figures and insights |
-| [05_models](notebooks/05_models.ipynb) | Ahmad | model comparison, tuning, SHAP, Earth Engine check, final test |
+| [04_eda](notebooks/04_eda.ipynb) | Ahmad | EDA figures and insights |
+| [05_models](notebooks/05_models.ipynb) | Bayan | model comparison, tuning, SHAP, Earth Engine check, final test |
 | [06_maps_and_hotspots](notebooks/06_maps_and_hotspots.ipynb) | Ahmad, Bayan, Baraa | season maps, ranking, partner files, the web map |
 
 The same steps are commands. Exports land in the `WellWatch` folder of your Google Drive; copy
@@ -215,8 +215,6 @@ All are open; their terms are on each dataset's catalog page.
 
 ## Team
 
-FTL Syria 2026, AI for Climate, Team 2: Ahmad Hammada (models and evaluation), Amjad Zapean
-(labeling), Baraa Dukmak (hotspots and web map), Bayan Abo Razmeh (data and Earth Engine
-pipeline,rainfall, EDA and practitioner feedback).
+FTL Syria 2026, AI for Climate, Team 2
 
 Submitted documents are in [docs/submissions](docs/submissions).
