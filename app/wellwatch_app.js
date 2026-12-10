@@ -13,7 +13,10 @@
  */
 
 var ROOT = 'projects/zinc-hour-472919-b2/assets/wellwatch/';
-var YEARS = ['2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025', '2026'];
+// First release: the three years mapped so far. The full release adds 2017-2024 and
+// sets PREVIEW to false.
+var YEARS = ['2019', '2025', '2026'];
+var PREVIEW = true;
 var WET_YEAR = '2019';
 var DROUGHT_YEAR = '2025';
 var DROUGHT_YEARS = ['2021', '2025']; // from the rainfall step
@@ -157,6 +160,12 @@ sidebar.add(ui.Label(
   'WellWatch maps that irrigation for every season since 2017 and ranks 1 km cells where it stays high ' +
   'or grows when the rain fails.', {fontSize: '12px'}));
 sidebar.add(ui.Label('هذه الخريطة تحدد مناطق للتحقق الميداني، وليست قياساً لمستوى المياه الجوفية.', {fontSize: '12px'}));
+if (PREVIEW) {
+  sidebar.add(ui.Label(
+    'First version (temporary): 3 years so far (2019 wet, 2025 drought, 2026). Priority cells are preliminary, ' +
+    'ranked from these 3 years only. The full version with every year 2017-2026 is coming mid-December 2026.',
+    {fontSize: '12px', color: '#8a5a00', backgroundColor: '#fff4d6', padding: '6px', margin: '6px 0'}));
+}
 sidebar.add(ui.Panel([
   ui.Button('Explore', showExplore),
   ui.Button('Drought lens', showLens)
