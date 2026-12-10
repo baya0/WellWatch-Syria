@@ -1,0 +1,4 @@
+model,features,macro_f1
+Random Forest,55,0.882
+Random Forest without year-relative NDVI,39,0.829
+Random Forest + rain_anom,56,0.88

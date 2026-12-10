@@ -1,0 +1,11 @@
+C:\Users\ASUS\Desktop\WellWatch-Syria-code (5)\WellWatch-Syria\.venv\Lib\site-packages\ee\data.py:335: UserWarning: Your project has exceeded its noncommercial compute quota and is now in restricted mode. Visit https://developers.google.com/earth-engine/guides/noncommercial_tiers#restricted_mode to learn more.
+  warnings.warn(
+C:\Users\ASUS\Desktop\WellWatch-Syria-code (5)\WellWatch-Syria\.venv\Lib\site-packages\ee\data.py:335: UserWarning: Your project has exceeded its noncommercial compute quota and is now in restricted mode. Visit https://developers.google.com/earth-engine/guides/noncommercial_tiers#restricted_mode to learn more.
+  warnings.warn(
+Earth Engine held-out-year check: {'season': 'winter', 'held_out_year': 2025, 'macro_f1': 0.931}
+Earth Engine held-out-year check: {'season': 'summer', 'held_out_year': 2025, 'macro_f1': 1.0}
+started map_2025 (5BTYFFCERIPNG3JWTYQVSQSF)
+started map_2026 (IYPTTL46KA5NEBSQZJVQRY4L)
+started rf_winter (MUKY7EZ24S3ZDRQEMDGXKTOF)
+started rf_summer (4DWV6RLOFCC3ZFGEBIR456Q5)
+4 export task(s) started; follow them in the Tasks tab of the Code Editor

@@ -1,0 +1,5 @@
+variant,features,cv10,irr_f1,cv20,ho2019,ho2021,ho2025,worst_ho
+C RF all + relative,56,0.881,0.711,0.895,0.573,0.939,0.963,0.573
+"F RF relative, no rain_anom",55,0.882,0.711,0.889,0.578,0.939,0.971,0.578
+C XGBoost all + relative,56,0.888,0.727,0.875,0.529,0.937,0.917,0.529
+"C RF tuned {'n_estimators': 500, 'min_samples_leaf': 1, 'max_features': 4}",56,0.894,0.744,0.893,0.572,0.942,0.917,0.572

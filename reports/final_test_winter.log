@@ -1,0 +1,46 @@
+model comparison (winter):
+                 model  features  spatial_cv_macro_f1  worst_held_out_year  rows                             compared_on
+               XGBoost        55                0.888                0.515  1067                        all labeled rows
+         Random Forest        55                0.882                0.578  1067                        all labeled rows
+             NDVI rule         2                0.725                0.523  1067                        all labeled rows
+         Random Forest        55                0.882                0.578  1067 rows with AlphaEarth (2019, 2021, 2025)
+AlphaEarth + phenology        70                0.825                0.523  1067 rows with AlphaEarth (2019, 2021, 2025)
+held-out years:
+        model  held_out_year  macro_f1   n
+Random Forest           2019     0.578 356
+Random Forest           2021     0.939 331
+Random Forest           2025     0.971 380
+random split 0.888 vs spatial blocks 0.882 (the gap is what leakage would hide)
+irrigated against everything else: F1 0.711
+spatial blocks of other sizes:
+ block_km  blocks  macro_f1
+        5     290     0.887
+       10     135     0.882
+       20      44     0.889
+confidence against accuracy (expected calibration error 0.032):
+ from  to   n  confidence  accuracy   gap
+  0.4 0.5  11       0.466     0.545 0.079
+  0.5 0.6  13       0.545     0.615 0.070
+  0.6 0.7  34       0.653     0.824 0.171
+  0.7 0.8  80       0.756     0.850 0.094
+  0.8 0.9 115       0.853     0.930 0.077
+  0.9 1.0 814       0.985     0.998 0.012
+year checks:
+                                   model  features  macro_f1
+                           Random Forest        55     0.882
+Random Forest without year-relative NDVI        39     0.829
+               Random Forest + rain_anom        56     0.880
+Tal Tamer test: macro-F1 0.995 on 140 sites
+numbers for the slides (reports\headline_winter.csv):
+macro_f1_spatial_blocks              0.882
+macro_f1_random_split                0.888
+irrigated_f1_spatial_blocks          0.711
+worst_held_out_year_macro_f1         0.578
+macro_f1_block_size_range            0.007
+expected_calibration_error           0.032
+labeled_rows                      1067.000
+macro_f1_without_relative_ndvi       0.829
+macro_f1_with_rain_anom_added        0.880
+tal_tamer_macro_f1                   0.995
+tal_tamer_irrigated_f1               1.000
+reports written to reports

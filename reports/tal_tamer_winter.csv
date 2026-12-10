@@ -1,0 +1,4 @@
+,precision,recall,f1,n
+fallow or non-crop,0.988,1.0,0.994,82
+rainfed crop,1.0,0.982,0.991,57
+irrigated crop,1.0,1.0,1.0,1

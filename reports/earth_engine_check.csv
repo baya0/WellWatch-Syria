@@ -1,0 +1,7 @@
+season,held_out_year,earth_engine_macro_f1,sklearn_macro_f1,difference
+winter,2019,0.572,0.578,-0.006
+winter,2021,0.925,0.939,-0.014
+winter,2025,0.931,0.971,-0.040
+summer,2019,0.961,0.961,0.000
+summer,2021,1.000,1.000,0.000
+summer,2025,1.000,1.000,0.000

@@ -1,0 +1,4 @@
+model,held_out_year,macro_f1,n
+Random Forest,2019,0.578,356
+Random Forest,2021,0.939,331
+Random Forest,2025,0.971,380

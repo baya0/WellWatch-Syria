@@ -1,0 +1,11 @@
+season,model,macro_f1,irrigated_f1,rows
+winter,NDVI rule,0.725,0.282,1067
+winter,Random Forest,0.882,0.711,1067
+winter,"Random Forest, tuned",0.893,0.744,1067
+winter,XGBoost,0.888,0.727,1067
+winter,AlphaEarth + phenology,0.825,0.55,1067
+summer,NDVI rule,0.989,0.978,1224
+summer,Random Forest,0.988,0.977,1224
+summer,"Random Forest, tuned",0.988,0.977,1224
+summer,XGBoost,0.976,0.952,1224
+summer,AlphaEarth + phenology,0.949,0.9,1224

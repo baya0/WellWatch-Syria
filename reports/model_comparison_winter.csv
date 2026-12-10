@@ -1,0 +1,6 @@
+model,features,spatial_cv_macro_f1,worst_held_out_year,rows,compared_on
+XGBoost,55,0.888,0.515,1067,all labeled rows
+Random Forest,55,0.882,0.578,1067,all labeled rows
+NDVI rule,2,0.725,0.523,1067,all labeled rows
+Random Forest,55,0.882,0.578,1067,"rows with AlphaEarth (2019, 2021, 2025)"
+AlphaEarth + phenology,70,0.825,0.523,1067,"rows with AlphaEarth (2019, 2021, 2025)"

@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+
+# Data stays in Google Drive and Earth Engine; only small documented files are committed
+data/**
+!data/README.md
+!data/**/.gitkeep
+outputs/**
+!outputs/README.md
+models/*.joblib
+
+# Never commit credentials
+*.json.key
+credentials*.json
+.env
+
+# Build output
+build/
+dist/

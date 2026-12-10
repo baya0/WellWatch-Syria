@@ -1,0 +1,3 @@
+rule,macro_f1,irr_precision,irr_recall,irr_f1
+argmax (current),0.882,0.889,0.593,0.711
+cut-off chosen in inner folds,0.892,0.895,0.63,0.739

@@ -1,0 +1,3 @@
+,precision,recall,f1,n
+not cropped,1.0,1.0,1.0,151
+irrigated crop,1.0,1.0,1.0,2

@@ -1,0 +1,78 @@
+# Northern Al-Hasakeh: the first WellWatch region.
+#
+# Everything that is specific to a place or a run lives here. To start a new
+# region, copy this file, change the boxes, years and asset folder, and label
+# a few hundred sites there. The code does not change.
+
+region:
+  name: Northern Al-Hasakeh
+  slug: hasakeh
+  country: Syrian Arab Republic           # FAO GAUL 2015 level-0 name
+  study_bbox: [39.9, 36.4, 42.4, 37.4]    # west, south, east, north (Ras al-Ain to al-Malikiyah)
+  pilot_bbox: [41.2, 36.8, 42.2, 37.35]   # Qamishli and al-Malikiyah, where every new step is tried first
+  test_bbox: [40.1, 36.5, 40.7, 36.85]    # Tal Tamer: kept out of training, used once for the final test
+  utm_epsg: 32637
+
+earth_engine:
+  project: zinc-hour-472919-b2
+  asset_root: projects/zinc-hour-472919-b2/assets/wellwatch
+  drive_folder: WellWatch
+
+years:
+  mapped: [2017, 2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026]
+  labeled: [2019, 2021, 2025]             # one wet year and two drought years
+  # Every mapped year without labels is a test year: the model never saw it. 2026, the
+  # newest season, gets the blind spot check (`wellwatch spotcheck --year 2026`).
+
+rainfall:
+  baseline: [1992, 2021]                  # seasons 1991/92 to 2020/21
+  drought_below_pct: 75
+
+imagery:
+  cloud_score_min: 0.60                   # Cloud Score+ cs_cdf; raise to 0.65 if haze slips through
+  max_cloudy_pct: 80
+  green_ndvi: 0.35                        # a month counts as green above this
+  s1_orbit_pass: DESCENDING               # keep one pass for every year
+  missing_value: -99
+
+water_groups:
+  osm_asset: osm_waterways                # Geofabrik waterways shapefile, uploaded once
+  near_m: 500                             # closer than this to water that flowed that season: likely surface water
+  far_m: 2000                             # farther than this from any such water: likely groundwater
+  canal_buffer_m: 500                     # fields this close to a mapped canal stay "unknown"
+  min_water_frequency: 0.30               # share of clear images that must show water
+
+sampling:
+  crop_points_per_stratum: 65
+  open_points_per_stratum: 18
+  test_points: 60
+  block_km: 10
+  seed: 42
+  labelers: [Amjad, Ahmad, Baraa, Bayan]       # Majdal is not labeling
+  labeler_shares: [1, 1, 1, 2]            # Bayan labels twice as many sites: 40% of them
+  double_label_every: 10                  # every 10th site is labeled twice, blind
+
+model:
+  n_trees: 300
+  min_leaf: 2
+  variables_per_split: 6
+  bag_fraction: 0.63
+  seed: 42
+
+hotspots:
+  cell_m: 1000
+  min_crop_fraction: 0.05
+  irrigated_cell_share: 0.10              # a cell counts as irrigated in a season above this share
+  weights:
+    drought_share: 0.35                   # groundwater irrigation in drought winters
+    summer_share: 0.25                    # groundwater irrigation in summers
+    persistence: 0.20                     # share of seasons the cell was irrigated
+    drought_gain: 0.20                    # how much more is irrigated in droughts than normally
+  high_quantile: 0.90
+  medium_quantile: 0.70
+  failure_min_share: 0.20                 # a possible well failure needs at least this much irrigation before
+  failure_drop_ratio: 0.50                # ... and fall below this fraction of it (like with like)
+
+publish:
+  repository: ""                         # link to the code from the backup map, if it is ever online
+  site: docs/map                          # the backup map: open docs/map/index.html in a browser

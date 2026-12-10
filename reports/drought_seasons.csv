@@ -1,0 +1,11 @@
+season_end,chirps_mm,era5_mm,pct_of_normal,spi,drought,dry_by_spi,pct_of_normal_v2,drought_v2,agree,labeled
+2017,310.3,360.0,77.2,-0.82,False,False,91.7,False,True,False
+2018,485.1,338.7,120.6,0.8,False,False,103.6,False,True,False
+2019,730.0,867.4,181.5,2.52,False,False,160.4,False,True,True
+2020,449.8,569.3,111.9,0.51,False,False,124.6,False,True,False
+2021,226.1,196.4,56.2,-1.83,True,True,67.9,True,True,True
+2022,312.1,254.8,77.6,-0.8,False,False,86.4,False,True,False
+2023,304.7,362.9,75.8,-0.88,False,False,80.9,False,True,False
+2024,408.6,477.2,101.6,0.15,False,False,110.6,False,True,False
+2025,197.1,166.7,49.0,-2.24,True,True,72.0,True,True,True
+2026,605.1,625.5,150.5,1.7,False,False,,,True,False

@@ -1,0 +1,6 @@
+variant,features,cv10,irr_f1,cv20,ho2019,ho2021,ho2025,worst_ho
+A all 40 (current),40,0.871,0.683,0.826,0.488,0.795,0.679,0.488
+B without rain_anom,39,0.829,0.564,0.767,0.483,0.798,0.679,0.483
+C all + year-relative NDVI,56,0.881,0.711,0.895,0.573,0.939,0.963,0.573
+"D year-relative NDVI + radar + ndmi, no raw NDVI, no rain",37,0.877,0.711,0.886,0.358,0.952,0.915,0.358
+E without ndvi_peak_month,39,0.844,0.605,0.825,0.484,0.798,0.679,0.484

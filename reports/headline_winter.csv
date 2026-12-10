@@ -1,0 +1,12 @@
+metric,value
+macro_f1_spatial_blocks,0.882
+macro_f1_random_split,0.888
+irrigated_f1_spatial_blocks,0.711
+worst_held_out_year_macro_f1,0.578
+macro_f1_block_size_range,0.007
+expected_calibration_error,0.032
+labeled_rows,1067.0
+macro_f1_without_relative_ndvi,0.829
+macro_f1_with_rain_anom_added,0.88
+tal_tamer_macro_f1,0.995
+tal_tamer_irrigated_f1,1.0

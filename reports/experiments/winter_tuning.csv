@@ -1,0 +1,21 @@
+params,mean_test_score,std_test_score
+"{'n_estimators': 500, 'min_samples_leaf': 1, 'max_features': 4}",0.8874461880214133,0.030360969433816228
+"{'n_estimators': 500, 'min_samples_leaf': 1, 'max_features': 10}",0.8858553683544859,0.034165698838081855
+"{'n_estimators': 300, 'min_samples_leaf': 1, 'max_features': 0.3}",0.8851233615537215,0.02438659006495817
+"{'n_estimators': 300, 'min_samples_leaf': 2, 'max_features': 0.3}",0.8844811032723339,0.024984399304502428
+"{'n_estimators': 300, 'min_samples_leaf': 4, 'max_features': 10}",0.8831806165344878,0.024195883936512674
+"{'n_estimators': 500, 'min_samples_leaf': 4, 'max_features': 10}",0.8831806165344878,0.024195883936512674
+"{'n_estimators': 300, 'min_samples_leaf': 2, 'max_features': 4}",0.8820518998828065,0.021515051367964198
+"{'n_estimators': 200, 'min_samples_leaf': 4, 'max_features': 6}",0.8811409336431604,0.023578824517162575
+"{'n_estimators': 200, 'min_samples_leaf': 2, 'max_features': 10}",0.8798423565283446,0.022553832637746178
+"{'n_estimators': 200, 'min_samples_leaf': 4, 'max_features': 10}",0.879162112008369,0.023475731554410476
+"{'n_estimators': 200, 'min_samples_leaf': 2, 'max_features': 6}",0.8778359656689677,0.020844704944494166
+"{'n_estimators': 300, 'min_samples_leaf': 4, 'max_features': 4}",0.8765387981306036,0.023273895539222118
+"{'n_estimators': 500, 'min_samples_leaf': 2, 'max_features': 10}",0.8739021453643782,0.014059045484113818
+"{'n_estimators': 300, 'min_samples_leaf': 2, 'max_features': 10}",0.8731911646152468,0.014956617230182169
+"{'n_estimators': 300, 'min_samples_leaf': 8, 'max_features': 10}",0.8659779249841228,0.03435436569267684
+"{'n_estimators': 500, 'min_samples_leaf': 8, 'max_features': 0.3}",0.8611758603059837,0.02553039739959098
+"{'n_estimators': 200, 'min_samples_leaf': 8, 'max_features': 10}",0.8607156638182474,0.026357242305001548
+"{'n_estimators': 300, 'min_samples_leaf': 8, 'max_features': 4}",0.8605421509326385,0.03622893095168116
+"{'n_estimators': 300, 'min_samples_leaf': 8, 'max_features': 0.3}",0.8586088926474055,0.028607707161852285
+"{'n_estimators': 500, 'min_samples_leaf': 8, 'max_features': 4}",0.8564560909620985,0.025201073146103026
