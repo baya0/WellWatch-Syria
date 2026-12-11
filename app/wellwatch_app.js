@@ -2,14 +2,12 @@
  * WellWatch Syria: the public web map (Earth Engine App).
  *
  * The app only displays layers the Python pipeline has already exported, so it
- * opens fast for every visitor and costs nothing to run. Two views:
+ * opens fast for every visitor. Two views:
  *
  *   Explore       one season at a time: crops, water-source groups, priority cells.
  *   Drought lens  the same fields in a wet year and in a drought year, side by side.
  *                 Rainfed wheat disappears in the drought; what stays green is watered.
  *
- * To publish: set ROOT, keep YEARS in step with configs/hasakeh.yaml, share the
- * asset folder as "Anyone can read", then Apps > New App.
  */
 
 var ROOT = 'projects/zinc-hour-472919-b2/assets/wellwatch/';
@@ -47,7 +45,7 @@ var cells = ee.FeatureCollection(ROOT + 'hotspot_cells');
 var cellOutlines = cells.map(function (cell) {
   var colour = ee.String(ee.Dictionary({ High: COLOURS.high, Medium: COLOURS.medium }).get(cell.get('priority')));
   var width = ee.Number(ee.Dictionary({ High: 2, Medium: 1 }).get(cell.get('priority')));
-  return cell.set('style', { color: colour, fillColor: '00000000', width: width });
+  return cell.set('style', { color: colour, fillColor: colour.cat('22'), width: width });
 }).style({ styleProperty: 'style' });
 
 
@@ -90,7 +88,9 @@ function clearNdvi(region, start, end) {
   return ee.ImageCollection(ee.Algorithms.If(sr.size().gt(0), sr, toa))
     .linkCollection(CLOUD_SCORE, ['cs_cdf'])
     .map(function (img) {
-      return img.updateMask(img.select('cs_cdf').gte(CLEAR)).normalizedDifference(['B8', 'B4']).rename('ndvi');
+      // Cast: normalizedDifference gives Float<-1, 1>, NO_SCENE is a plain Float, and
+      // Earth Engine refuses to merge images whose band types differ.
+      return img.updateMask(img.select('cs_cdf').gte(CLEAR)).normalizedDifference(['B8', 'B4']).rename('ndvi').toFloat();
     });
 }
 
@@ -131,14 +131,41 @@ function label(year) {
 
 
 // Interface --------------------------------------------------------------------
+// Written for people who have never used a satellite map: plain words first, the
+// technical layers only in the Layers menu.
 
-var sidebar = ui.Panel({ style: { width: '360px', padding: '10px 14px' } });
+var PLAIN_REASONS = {
+  drought_share: 'a lot of land here is watered from wells even when the rain fails',
+  summer_share: 'crops are watered here in summer, when there is no rain, far from rivers',
+  persistence: 'land here is watered almost every year',
+  drought_gain: 'more land is watered in dry years than in wet ones'
+};
+
+function prettyDistrict(name) {
+  return name ? String(name).replace(/_/g, ' ') : '';
+}
+
+function pct(share) {
+  return Math.round(100 * share) + '%';
+}
+
+var droughtYearsShown = DROUGHT_YEARS.filter(function (y) { return YEARS.indexOf(y) >= 0; });
+
+var sidebar = ui.Panel({ style: { width: '380px', padding: '10px 14px' } });
 var info = ui.Panel();
-var yearSelect = ui.Select({ items: YEARS, value: DROUGHT_YEAR, onChange: showExplore });
-var seasonSelect = ui.Select({ items: ['Winter', 'Summer'], value: 'Winter', onChange: showExplore });
+var yearSelect = ui.Select({
+  items: YEARS.map(function (y) { return { label: label(y), value: y }; }),
+  value: DROUGHT_YEAR,
+  onChange: showExplore
+});
+var seasonSelect = ui.Select({
+  items: [{ label: 'Winter (Nov-May)', value: 'Winter' }, { label: 'Summer (Jun-Sep)', value: 'Summer' }],
+  value: 'Winter',
+  onChange: showExplore
+});
 var exploreControls = ui.Panel([
   ui.Label('Year', { margin: '6px 8px 0 0' }), yearSelect,
-  ui.Label('Season', { margin: '6px 8px 0 12px' }), seasonSelect
+  ui.Label('Season', { margin: '6px 8px 0 10px' }), seasonSelect
 ], ui.Panel.Layout.flow('horizontal'));
 
 function heading(text) {
@@ -152,37 +179,50 @@ function swatch(colour, text, outline) {
   return ui.Panel([ui.Label('', box), ui.Label(text, { margin: '4px 0' })], ui.Panel.Layout.flow('horizontal'));
 }
 
+function step(number, text) {
+  return ui.Panel([
+    ui.Label(number, { fontWeight: 'bold', fontSize: '14px', color: '#' + COLOURS.irrigated, margin: '2px 8px 2px 0' }),
+    ui.Label(text, { fontSize: '12px', margin: '2px 0', width: '300px' })
+  ], ui.Panel.Layout.flow('horizontal'));
+}
+
 sidebar.add(ui.Label('WellWatch Syria', { fontSize: '22px', fontWeight: 'bold', margin: '0 0 2px 0' }));
-sidebar.add(ui.Label('Where groundwater is most likely under pressure', { color: '#' + COLOURS.muted, margin: '0 0 8px 0' }));
-sidebar.add(ui.Label(
-  'Wells cannot be seen from space, but watered crops can. A field that stays green in a drought ' +
-  'spring or in the rainless summer is being irrigated, and far from flowing water that usually means a well. ' +
-  'WellWatch maps that irrigation for every season since 2017 and ranks 1 km cells where it stays high ' +
-  'or grows when the rain fails.', { fontSize: '12px' }));
-sidebar.add(ui.Label('هذه الخريطة تحدد مناطق للتحقق الميداني، وليست قياساً لمستوى المياه الجوفية.', { fontSize: '12px' }));
+sidebar.add(ui.Label('Where are wells most likely draining the groundwater?', { color: '#' + COLOURS.muted, margin: '0 0 8px 0' }));
 if (PREVIEW) {
   sidebar.add(ui.Label(
-    'First version (temporary): 3 years so far (2019 wet, 2025 drought, 2026). Priority cells are preliminary, ' +
-    'ranked from these 3 years only. The full version with every year 2017-2026 is coming mid-December 2026.',
-    { fontSize: '12px', color: '#8a5a00', backgroundColor: '#fff4d6', padding: '6px', margin: '6px 0' }));
+    'First version: 3 years so far (2019, 2025, 2026). The full version with every year since 2017 is coming in December 2026.',
+    { fontSize: '11px', color: '#8a5a00', backgroundColor: '#fff4d6', padding: '6px', margin: '4px 0' }));
 }
+
+sidebar.add(heading('How to read this map'));
+sidebar.add(step('1', 'Red squares are the places to check first. Yellow squares come next. Each square is 1 km by 1 km.'));
+sidebar.add(step('2', 'Blue fields were watered. In a drought year the rain is not enough, so a field that stays green is being irrigated, and far from rivers that water usually comes from a well.'));
+sidebar.add(step('3', 'Click any square to see, in plain words, why it was chosen.'));
+sidebar.add(ui.Label('هذه الخريطة تحدد أماكن يُنصح بالتحقق منها ميدانياً أولاً، وليست قياساً لمستوى المياه الجوفية.',
+  { fontSize: '12px', margin: '6px 0 0 0' }));
+
 sidebar.add(ui.Panel([
-  ui.Button('Explore', showExplore),
-  ui.Button('Drought lens', showLens)
+  ui.Button('Map', showExplore),
+  ui.Button('Compare a wet and a dry year', showLens)
 ], ui.Panel.Layout.flow('horizontal')));
 sidebar.add(exploreControls);
-sidebar.add(heading('Legend'));
-sidebar.add(swatch(COLOURS.irrigated, 'Irrigated crop'));
-sidebar.add(swatch(COLOURS.rainfed, 'Rainfed crop (winter)'));
-sidebar.add(swatch(COLOURS.high, 'High-priority 1 km cell', true));
-sidebar.add(swatch(COLOURS.medium, 'Medium-priority 1 km cell', true));
-sidebar.add(ui.Label('Water source of irrigated fields (layer off by default):', { fontSize: '11px', margin: '8px 0 0 0' }));
-sidebar.add(swatch(COLOURS.groundwater, 'Likely groundwater'));
-sidebar.add(swatch(COLOURS.surface, 'Likely surface water'));
-sidebar.add(swatch(COLOURS.unknown, 'Source to be checked'));
+
+sidebar.add(heading('Colours'));
+sidebar.add(swatch(COLOURS.high, 'Check first (top 10% of squares)', true));
+sidebar.add(swatch(COLOURS.medium, 'Check next (the following 20%)', true));
+sidebar.add(swatch(COLOURS.irrigated, 'Watered (irrigated) field'));
+sidebar.add(swatch(COLOURS.rainfed, 'Field growing on rain alone (winter)'));
+sidebar.add(ui.Label('More layers (water source, model certainty) are in the Layers menu at the top right of the map.',
+  { fontSize: '11px', color: '#' + COLOURS.muted }));
+
 sidebar.add(heading('Selected place'));
 sidebar.add(info);
-info.add(ui.Label('Click the map to see why a cell ranks where it does, and how green that spot was.', { fontSize: '12px' }));
+info.add(ui.Label('Click a red or yellow square on the map.', { fontSize: '12px' }));
+
+sidebar.add(ui.Label(
+  'What this map is not: it does not measure water levels or count wells. It shows where to look first. ' +
+  'Built from free Sentinel satellite images and checked against fields labeled by our team.',
+  { fontSize: '11px', color: '#' + COLOURS.muted, margin: '14px 0 0 0' }));
 
 function newMap() {
   var map = ui.Map();
@@ -198,34 +238,41 @@ exploreMap.onClick(function (coords) { describe(coords, WET_YEAR, yearSelect.get
 var wetMap = newMap();
 var droughtMap = newMap();
 ui.Map.Linker([wetMap, droughtMap]);
-wetMap.add(ui.Label(WET_YEAR + ' · wet year: almost every field is green', { position: 'top-left', fontWeight: 'bold' }));
-droughtMap.add(ui.Label(DROUGHT_YEAR + ' · drought: only watered fields stay green', { position: 'top-right', fontWeight: 'bold' }));
+wetMap.add(ui.Label(WET_YEAR + ', a wet year: almost every field is green from rain', { position: 'top-left', fontWeight: 'bold' }));
+droughtMap.add(ui.Label(DROUGHT_YEAR + ', a drought: only watered fields stay green', { position: 'top-right', fontWeight: 'bold' }));
 [wetMap, droughtMap].forEach(function (map) {
   map.onClick(function (coords) { describe(coords, WET_YEAR, DROUGHT_YEAR); });
 });
 var lens = ui.SplitPanel({ firstPanel: wetMap, secondPanel: droughtMap, wipe: true, style: { stretch: 'both' } });
+var lensHint = ui.Label('Drag the white bar left and right to compare the two years.',
+  { position: 'bottom-right', fontSize: '12px' });
+droughtMap.add(lensHint);
 
 function showExplore() {
   var year = yearSelect.getValue();
   var season = seasonSelect.getValue();
   exploreControls.style().set('shown', true);
   exploreMap.layers().reset([
-    ui.Map.Layer(cropLayer(year, season), {}, season + ' crops ' + year),
-    ui.Map.Layer(waterGroupLayer(year, season), {}, 'Water source of irrigated fields', false),
-    ui.Map.Layer(confidenceLayer(year), {}, 'Model confidence (winter)', false),
-    ui.Map.Layer(cellOutlines, {}, 'Priority cells')
+    ui.Map.Layer(cropLayer(year, season), {}, 'Fields, ' + season.toLowerCase() + ' ' + year),
+    ui.Map.Layer(waterGroupLayer(year, season), {}, 'Water source of watered fields', false),
+    ui.Map.Layer(confidenceLayer(year), {}, 'Model certainty (winter)', false),
+    ui.Map.Layer(cellOutlines, {}, 'Squares to check')
   ]);
   ui.root.widgets().reset([sidebar, exploreMap]);
 }
 
 function showLens() {
   exploreControls.style().set('shown', false);
-  wetMap.layers().reset([ui.Map.Layer(cropLayer(WET_YEAR, 'Winter'), {}, 'Winter crops ' + WET_YEAR)]);
+  wetMap.layers().reset([ui.Map.Layer(cropLayer(WET_YEAR, 'Winter'), {}, 'Fields, winter ' + WET_YEAR)]);
   droughtMap.layers().reset([
-    ui.Map.Layer(cropLayer(DROUGHT_YEAR, 'Winter'), {}, 'Winter crops ' + DROUGHT_YEAR),
-    ui.Map.Layer(cellOutlines, {}, 'Priority cells')
+    ui.Map.Layer(cropLayer(DROUGHT_YEAR, 'Winter'), {}, 'Fields, winter ' + DROUGHT_YEAR),
+    ui.Map.Layer(cellOutlines, {}, 'Squares to check')
   ]);
   ui.root.widgets().reset([sidebar, lens]);
+  // The two maps only take a position once they are on screen: open them where the
+  // main map was (the linker keeps them together from then on).
+  var c = exploreMap.getCenter().coordinates().getInfo();
+  wetMap.setCenter(c[0], c[1], exploreMap.getZoom());
 }
 
 function describe(coords, yearA, yearB) {
@@ -236,18 +283,28 @@ function describe(coords, yearA, yearB) {
     info.clear();
     if (found && found.features.length) {
       var p = found.features[0].properties;
-      info.add(ui.Label(p.priority + ' priority' + (p.district ? ' · ' + p.district : ''), { fontWeight: 'bold', fontSize: '15px' }));
-      info.add(ui.Label('Why: ' + REASONS[p.reason_1] + '; ' + REASONS[p.reason_2] + '.'));
+      var high = p.priority === 'High';
+      info.add(ui.Label((high ? 'Check first' : 'Check next') + (p.district ? ' · ' + prettyDistrict(p.district) : ''),
+        { fontWeight: 'bold', fontSize: '15px', color: '#' + (high ? COLOURS.high : '9a6a00') }));
+      info.add(ui.Label('Main reason: ' + PLAIN_REASONS[p.reason_1] + '.', { fontSize: '12px' }));
+      info.add(ui.Label('In the drought (' + droughtYearsShown.join(', ') + '), about ' + pct(p.drought_share) +
+        ' of this square was watered, most likely from wells.', { fontSize: '12px' }));
+      info.add(ui.Label('In summer, when it does not rain, about ' + pct(p.summer_share) + ' of it was watered, most likely from wells.',
+        { fontSize: '12px' }));
+      info.add(ui.Label('More than a tenth of this square was watered in ' + Math.round(p.persistence * YEARS.length) +
+        ' of the ' + YEARS.length + ' years shown.', { fontSize: '12px' }));
       if (p.possible_well_failure) {
-        info.add(ui.Label('Groundwater irrigation collapsed compared with similar seasons (' + p.failure_basis +
-          '): wells here may have failed.', { color: '#' + COLOURS.high }));
+        info.add(ui.Label('Watering here dropped sharply compared with similar seasons (' + p.failure_basis +
+          '): wells here may have dried up.', { color: '#' + COLOURS.high, fontSize: '12px' }));
       }
-      if (p.source_to_check) info.add(ui.Label('Part of the irrigation here has an unclear water source.'));
-      info.add(ui.Label('Model confidence: ' + Math.round(p.confidence) + '%', { color: '#' + COLOURS.muted }));
+      if (p.source_to_check) info.add(ui.Label('Part of the water here may come from a river or canal: check the source.', { fontSize: '12px' }));
+      info.add(ui.Label('Model certainty: ' + Math.round(p.confidence) + '%', { color: '#' + COLOURS.muted, fontSize: '11px' }));
     } else {
-      info.add(ui.Label('Not a priority cell.', { color: '#' + COLOURS.muted }));
+      info.add(ui.Label('This spot is not a square to check. Click a red or yellow square.', { color: '#' + COLOURS.muted, fontSize: '12px' }));
     }
     info.add(ndviChart(point, yearA, yearB === yearA ? DROUGHT_YEAR : yearB));
+    info.add(ui.Label('How to read the chart: the higher the line, the greener the spot. If the drought-year line stays high ' +
+      'in March-May while the rain was failing, someone watered this field.', { fontSize: '11px', color: '#' + COLOURS.muted }));
     info.add(ui.Label('Open this spot in Google Maps', {}, 'https://www.google.com/maps?q=' + coords.lat + ',' + coords.lon));
   });
 }
