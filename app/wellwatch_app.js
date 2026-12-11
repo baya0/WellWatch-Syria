@@ -45,10 +45,10 @@ var MONTHS = ['Oct', 'Nov', 'Dec', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Ju
 
 var cells = ee.FeatureCollection(ROOT + 'hotspot_cells');
 var cellOutlines = cells.map(function (cell) {
-  var colour = ee.String(ee.Dictionary({High: COLOURS.high, Medium: COLOURS.medium}).get(cell.get('priority')));
-  var width = ee.Number(ee.Dictionary({High: 2, Medium: 1}).get(cell.get('priority')));
-  return cell.set('style', {color: colour, fillColor: '00000000', width: width});
-}).style({styleProperty: 'style'});
+  var colour = ee.String(ee.Dictionary({ High: COLOURS.high, Medium: COLOURS.medium }).get(cell.get('priority')));
+  var width = ee.Number(ee.Dictionary({ High: 2, Medium: 1 }).get(cell.get('priority')));
+  return cell.set('style', { color: colour, fillColor: '00000000', width: width });
+}).style({ styleProperty: 'style' });
 
 
 // Layers ----------------------------------------------------------------------
@@ -60,10 +60,10 @@ function seasonMap(year) {
 function cropLayer(year, season) {
   var map = seasonMap(year);
   if (season === 'Summer') {
-    return map.select('summer_class').eq(1).selfMask().visualize({palette: [COLOURS.irrigated]});
+    return map.select('summer_class').eq(1).selfMask().visualize({ palette: [COLOURS.irrigated] });
   }
   var crops = map.select('winter_class');
-  return crops.updateMask(crops.gt(0)).visualize({min: 1, max: 2, palette: [COLOURS.rainfed, COLOURS.irrigated]});
+  return crops.updateMask(crops.gt(0)).visualize({ min: 1, max: 2, palette: [COLOURS.rainfed, COLOURS.irrigated] });
 }
 
 function waterGroupLayer(year, season) {
@@ -71,11 +71,11 @@ function waterGroupLayer(year, season) {
   var irrigated = season === 'Summer' ? map.select('summer_class').eq(1) : map.select('winter_class').eq(2);
   return ee.Image(ROOT + 'wgroup_' + season.toLowerCase() + '_' + year)
     .updateMask(irrigated)
-    .visualize({min: 1, max: 3, palette: [COLOURS.surface, COLOURS.unknown, COLOURS.groundwater]});
+    .visualize({ min: 1, max: 3, palette: [COLOURS.surface, COLOURS.unknown, COLOURS.groundwater] });
 }
 
 function confidenceLayer(year) {
-  return seasonMap(year).select('winter_conf').visualize({min: 40, max: 100, palette: ['cde2fb', '184f95']});
+  return seasonMap(year).select('winter_conf').visualize({ min: 40, max: 100, palette: ['cde2fb', '184f95'] });
 }
 
 
@@ -108,7 +108,7 @@ function ndviChart(point, yearA, yearB) {
   var a = monthlyNdvi(point, parseInt(yearA, 10));
   var b = monthlyNdvi(point, parseInt(yearB, 10));
   var rows = ee.FeatureCollection(ee.List.sequence(0, 11).map(function (i) {
-    return ee.Feature(null, {month: ee.List(MONTHS).get(i), a: a.get(i), b: b.get(i)});
+    return ee.Feature(null, { month: ee.List(MONTHS).get(i), a: a.get(i), b: b.get(i) });
   }));
   return ui.Chart.feature.byFeature(rows, 'month', ['a', 'b'])
     .setSeriesNames([label(yearA), label(yearB)])
@@ -116,10 +116,10 @@ function ndviChart(point, yearA, yearB) {
     .setOptions({
       title: 'Greenness (NDVI) of this spot, October to September',
       colors: ['#' + COLOURS.muted, '#' + COLOURS.irrigated],
-      vAxis: {viewWindow: {min: -0.1, max: 0.9}, gridlines: {color: 'e1e0d9'}},
+      vAxis: { viewWindow: { min: -0.1, max: 0.9 }, gridlines: { color: 'e1e0d9' } },
       lineWidth: 2,
       pointSize: 3,
-      legend: {position: 'bottom'}
+      legend: { position: 'bottom' }
     });
 }
 
@@ -132,39 +132,39 @@ function label(year) {
 
 // Interface --------------------------------------------------------------------
 
-var sidebar = ui.Panel({style: {width: '360px', padding: '10px 14px'}});
+var sidebar = ui.Panel({ style: { width: '360px', padding: '10px 14px' } });
 var info = ui.Panel();
-var yearSelect = ui.Select({items: YEARS, value: DROUGHT_YEAR, onChange: showExplore});
-var seasonSelect = ui.Select({items: ['Winter', 'Summer'], value: 'Winter', onChange: showExplore});
+var yearSelect = ui.Select({ items: YEARS, value: DROUGHT_YEAR, onChange: showExplore });
+var seasonSelect = ui.Select({ items: ['Winter', 'Summer'], value: 'Winter', onChange: showExplore });
 var exploreControls = ui.Panel([
-  ui.Label('Year', {margin: '6px 8px 0 0'}), yearSelect,
-  ui.Label('Season', {margin: '6px 8px 0 12px'}), seasonSelect
+  ui.Label('Year', { margin: '6px 8px 0 0' }), yearSelect,
+  ui.Label('Season', { margin: '6px 8px 0 12px' }), seasonSelect
 ], ui.Panel.Layout.flow('horizontal'));
 
 function heading(text) {
-  return ui.Label(text, {fontWeight: 'bold', fontSize: '14px', margin: '14px 0 4px 0'});
+  return ui.Label(text, { fontWeight: 'bold', fontSize: '14px', margin: '14px 0 4px 0' });
 }
 
 function swatch(colour, text, outline) {
   var box = outline
-    ? {border: '2px solid #' + colour, padding: '6px', margin: '3px 8px 3px 0'}
-    : {backgroundColor: '#' + colour, padding: '8px', margin: '3px 8px 3px 0'};
-  return ui.Panel([ui.Label('', box), ui.Label(text, {margin: '4px 0'})], ui.Panel.Layout.flow('horizontal'));
+    ? { border: '2px solid #' + colour, padding: '6px', margin: '3px 8px 3px 0' }
+    : { backgroundColor: '#' + colour, padding: '8px', margin: '3px 8px 3px 0' };
+  return ui.Panel([ui.Label('', box), ui.Label(text, { margin: '4px 0' })], ui.Panel.Layout.flow('horizontal'));
 }
 
-sidebar.add(ui.Label('WellWatch Syria', {fontSize: '22px', fontWeight: 'bold', margin: '0 0 2px 0'}));
-sidebar.add(ui.Label('Where groundwater is most likely under pressure', {color: '#' + COLOURS.muted, margin: '0 0 8px 0'}));
+sidebar.add(ui.Label('WellWatch Syria', { fontSize: '22px', fontWeight: 'bold', margin: '0 0 2px 0' }));
+sidebar.add(ui.Label('Where groundwater is most likely under pressure', { color: '#' + COLOURS.muted, margin: '0 0 8px 0' }));
 sidebar.add(ui.Label(
   'Wells cannot be seen from space, but watered crops can. A field that stays green in a drought ' +
   'spring or in the rainless summer is being irrigated, and far from flowing water that usually means a well. ' +
   'WellWatch maps that irrigation for every season since 2017 and ranks 1 km cells where it stays high ' +
-  'or grows when the rain fails.', {fontSize: '12px'}));
-sidebar.add(ui.Label('هذه الخريطة تحدد مناطق للتحقق الميداني، وليست قياساً لمستوى المياه الجوفية.', {fontSize: '12px'}));
+  'or grows when the rain fails.', { fontSize: '12px' }));
+sidebar.add(ui.Label('هذه الخريطة تحدد مناطق للتحقق الميداني، وليست قياساً لمستوى المياه الجوفية.', { fontSize: '12px' }));
 if (PREVIEW) {
   sidebar.add(ui.Label(
     'First version (temporary): 3 years so far (2019 wet, 2025 drought, 2026). Priority cells are preliminary, ' +
     'ranked from these 3 years only. The full version with every year 2017-2026 is coming mid-December 2026.',
-    {fontSize: '12px', color: '#8a5a00', backgroundColor: '#fff4d6', padding: '6px', margin: '6px 0'}));
+    { fontSize: '12px', color: '#8a5a00', backgroundColor: '#fff4d6', padding: '6px', margin: '6px 0' }));
 }
 sidebar.add(ui.Panel([
   ui.Button('Explore', showExplore),
@@ -176,18 +176,18 @@ sidebar.add(swatch(COLOURS.irrigated, 'Irrigated crop'));
 sidebar.add(swatch(COLOURS.rainfed, 'Rainfed crop (winter)'));
 sidebar.add(swatch(COLOURS.high, 'High-priority 1 km cell', true));
 sidebar.add(swatch(COLOURS.medium, 'Medium-priority 1 km cell', true));
-sidebar.add(ui.Label('Water source of irrigated fields (layer off by default):', {fontSize: '11px', margin: '8px 0 0 0'}));
+sidebar.add(ui.Label('Water source of irrigated fields (layer off by default):', { fontSize: '11px', margin: '8px 0 0 0' }));
 sidebar.add(swatch(COLOURS.groundwater, 'Likely groundwater'));
 sidebar.add(swatch(COLOURS.surface, 'Likely surface water'));
 sidebar.add(swatch(COLOURS.unknown, 'Source to be checked'));
 sidebar.add(heading('Selected place'));
 sidebar.add(info);
-info.add(ui.Label('Click the map to see why a cell ranks where it does, and how green that spot was.', {fontSize: '12px'}));
+info.add(ui.Label('Click the map to see why a cell ranks where it does, and how green that spot was.', { fontSize: '12px' }));
 
 function newMap() {
   var map = ui.Map();
   map.setOptions('HYBRID');
-  map.setControlVisibility({layerList: true, zoomControl: true, mapTypeControl: false, fullscreenControl: false});
+  map.setControlVisibility({ layerList: true, zoomControl: true, mapTypeControl: false, fullscreenControl: false });
   map.style().set('cursor', 'crosshair');
   return map;
 }
@@ -198,12 +198,12 @@ exploreMap.onClick(function (coords) { describe(coords, WET_YEAR, yearSelect.get
 var wetMap = newMap();
 var droughtMap = newMap();
 ui.Map.Linker([wetMap, droughtMap]);
-wetMap.add(ui.Label(WET_YEAR + ' · wet year: almost every field is green', {position: 'top-left', fontWeight: 'bold'}));
-droughtMap.add(ui.Label(DROUGHT_YEAR + ' · drought: only watered fields stay green', {position: 'top-right', fontWeight: 'bold'}));
+wetMap.add(ui.Label(WET_YEAR + ' · wet year: almost every field is green', { position: 'top-left', fontWeight: 'bold' }));
+droughtMap.add(ui.Label(DROUGHT_YEAR + ' · drought: only watered fields stay green', { position: 'top-right', fontWeight: 'bold' }));
 [wetMap, droughtMap].forEach(function (map) {
   map.onClick(function (coords) { describe(coords, WET_YEAR, DROUGHT_YEAR); });
 });
-var lens = ui.SplitPanel({firstPanel: wetMap, secondPanel: droughtMap, wipe: true, style: {stretch: 'both'}});
+var lens = ui.SplitPanel({ firstPanel: wetMap, secondPanel: droughtMap, wipe: true, style: { stretch: 'both' } });
 
 function showExplore() {
   var year = yearSelect.getValue();
@@ -231,27 +231,28 @@ function showLens() {
 function describe(coords, yearA, yearB) {
   var point = ee.Geometry.Point([coords.lon, coords.lat]);
   info.clear();
-  info.add(ui.Label('Loading…', {color: '#' + COLOURS.muted}));
+  info.add(ui.Label('Loading…', { color: '#' + COLOURS.muted }));
   cells.filterBounds(point).limit(1).evaluate(function (found) {
     info.clear();
     if (found && found.features.length) {
       var p = found.features[0].properties;
-      info.add(ui.Label(p.priority + ' priority' + (p.district ? ' · ' + p.district : ''), {fontWeight: 'bold', fontSize: '15px'}));
+      info.add(ui.Label(p.priority + ' priority' + (p.district ? ' · ' + p.district : ''), { fontWeight: 'bold', fontSize: '15px' }));
       info.add(ui.Label('Why: ' + REASONS[p.reason_1] + '; ' + REASONS[p.reason_2] + '.'));
       if (p.possible_well_failure) {
         info.add(ui.Label('Groundwater irrigation collapsed compared with similar seasons (' + p.failure_basis +
-          '): wells here may have failed.', {color: '#' + COLOURS.high}));
+          '): wells here may have failed.', { color: '#' + COLOURS.high }));
       }
       if (p.source_to_check) info.add(ui.Label('Part of the irrigation here has an unclear water source.'));
-      info.add(ui.Label('Model confidence: ' + Math.round(p.confidence) + '%', {color: '#' + COLOURS.muted}));
+      info.add(ui.Label('Model confidence: ' + Math.round(p.confidence) + '%', { color: '#' + COLOURS.muted }));
     } else {
-      info.add(ui.Label('Not a priority cell.', {color: '#' + COLOURS.muted}));
+      info.add(ui.Label('Not a priority cell.', { color: '#' + COLOURS.muted }));
     }
     info.add(ndviChart(point, yearA, yearB === yearA ? DROUGHT_YEAR : yearB));
     info.add(ui.Label('Open this spot in Google Maps', {}, 'https://www.google.com/maps?q=' + coords.lat + ',' + coords.lon));
   });
 }
 
-var center = ee.Geometry.Point([41.0, 36.95]);
-[exploreMap, wetMap, droughtMap].forEach(function (map) { map.centerObject(center, 9); });
+// setCenter, not centerObject: these maps are not on screen yet, and centerObject is
+// ignored for a map that has not been drawn.
+[exploreMap, wetMap, droughtMap].forEach(function (map) { map.setCenter(41.0, 36.95, 9); });
 showExplore();
