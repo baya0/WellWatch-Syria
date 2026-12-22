@@ -2,19 +2,19 @@
  * WellWatch Syria: the public web map (Earth Engine App).
  *
  * The app only displays layers the Python pipeline has already exported, so it
- * opens fast for every visitor. Two views:
+ * opens fast for every visitor and costs nothing to run. Two views:
  *
  *   Explore       one season at a time: crops, water-source groups, priority cells.
  *   Drought lens  the same fields in a wet year and in a drought year, side by side.
  *                 Rainfed wheat disappears in the drought; what stays green is watered.
  *
+ * To publish: set ROOT, keep YEARS in step with configs/hasakeh.yaml, share the
+ * asset folder as "Anyone can read", then Apps > New App.
  */
 
 var ROOT = 'projects/zinc-hour-472919-b2/assets/wellwatch/';
-// First release: the three years mapped so far. The full release adds 2017-2024 and
-// sets PREVIEW to false.
-var YEARS = ['2019', '2025', '2026'];
-var PREVIEW = true;
+var YEARS = ['2017', '2018', '2019', '2020', '2021', '2022', '2023', '2024', '2025', '2026'];
+var PREVIEW = false; // true shows the 'first version' notice
 var WET_YEAR = '2019';
 var DROUGHT_YEAR = '2025';
 var DROUGHT_YEARS = ['2021', '2025']; // from the rainfall step
@@ -287,7 +287,7 @@ function describe(coords, yearA, yearB) {
       info.add(ui.Label((high ? 'Check first' : 'Check next') + (p.district ? ' · ' + prettyDistrict(p.district) : ''),
         { fontWeight: 'bold', fontSize: '15px', color: '#' + (high ? COLOURS.high : '9a6a00') }));
       info.add(ui.Label('Main reason: ' + PLAIN_REASONS[p.reason_1] + '.', { fontSize: '12px' }));
-      info.add(ui.Label('In the drought (' + droughtYearsShown.join(', ') + '), about ' + pct(p.drought_share) +
+      info.add(ui.Label('In the droughts (' + droughtYearsShown.join(', ') + '), about ' + pct(p.drought_share) +
         ' of this square was watered, most likely from wells.', { fontSize: '12px' }));
       info.add(ui.Label('In summer, when it does not rain, about ' + pct(p.summer_share) + ' of it was watered, most likely from wells.',
         { fontSize: '12px' }));

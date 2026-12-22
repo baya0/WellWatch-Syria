@@ -3,7 +3,7 @@
 **Finding where groundwater is most likely under pressure, from space.**
 
 **Live app:** [zinc-hour-472919-b2.projects.earthengine.app/view/wellwatch](https://zinc-hour-472919-b2.projects.earthengine.app/view/wellwatch)
-(first version: 2019, 2025 and 2026; all years 2017-2026 follow in December 2026)
+(every winter and summer season from 2017 to 2026)
 
 Wells cannot be seen from orbit. The water they lift can. WellWatch maps irrigated fields in
 every season since 2017 and ranks 1 km areas where irrigation that probably comes from wells
